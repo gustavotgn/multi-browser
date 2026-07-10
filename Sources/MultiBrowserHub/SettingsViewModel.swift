@@ -76,6 +76,7 @@ final class SettingsViewModel: ObservableObject {
         pattern: String? = nil,
         sourceAppPattern: String? = nil,
         browserBundleIdentifier: String? = nil,
+        browserProfile: String? = nil,
         isEnabled: Bool? = nil
     ) {
         guard let selectedRuleID, let index = rules.firstIndex(where: { $0.id == selectedRuleID }) else {
@@ -93,6 +94,10 @@ final class SettingsViewModel: ObservableObject {
         if let browserBundleIdentifier {
             rules[index].browserBundleIdentifier = browserBundleIdentifier
             rules[index].browserName = BrowserLocator.browser(bundleIdentifier: browserBundleIdentifier, in: browsers)?.name ?? browserBundleIdentifier
+        }
+
+        if let browserProfile {
+            rules[index].browserProfile = browserProfile
         }
 
         if let isEnabled {
@@ -139,7 +144,11 @@ final class SettingsViewModel: ObservableObject {
             sourceApp: sourceApp
         )
 
-        URLDispatcher.open(url, withBundleIdentifier: result.bundleIdentifier)
+        URLDispatcher.open(
+            url,
+            withBundleIdentifier: result.bundleIdentifier,
+            profile: browserProfile(for: result)
+        )
         lastOpenedURL = url.absoluteString
         lastSourceApp = sourceApp?.searchableText ?? ""
         statusMessage = "Opened in \(BrowserLocator.browser(bundleIdentifier: result.bundleIdentifier, in: browsers)?.name ?? result.bundleIdentifier)"
@@ -214,6 +223,16 @@ final class SettingsViewModel: ObservableObject {
         BrowserLocator.browser(bundleIdentifier: fallbackBrowserBundleIdentifier, in: browsers)
             ?? browsers.first
             ?? BrowserApp(name: "Safari", bundleIdentifier: "com.apple.Safari")
+    }
+
+    private func browserProfile(for result: RoutingResult) -> String? {
+        guard case .matchedRule(let ruleID) = result.reason,
+              let rule = rules.first(where: { $0.id == ruleID }) else {
+            return nil
+        }
+
+        let trimmedProfile = rule.browserProfile.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmedProfile.isEmpty ? nil : trimmedProfile
     }
 
     private func testSourceAppInfo() -> SourceAppInfo? {

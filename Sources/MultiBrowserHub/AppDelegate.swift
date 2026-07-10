@@ -9,8 +9,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var settingsWindow: NSWindow?
     private var handledURLDuringLaunch = false
     private var keyDownMonitor: Any?
+    private let ownBundleID = "com.gustavotorres.MultiBrowserHub"
+    private var launchSourceApp: SourceAppInfo?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        launchSourceApp = SourceAppResolver.frontmostApplication(excludingOwnBundleID: ownBundleID)
         NSApp.setActivationPolicy(.accessory)
         installKeyboardShortcuts()
 
@@ -54,7 +57,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
-        routeIncomingURL(url, sourceApp: nil)
+        routeIncomingURL(url, sourceApp: launchSourceApp)
     }
 
     @objc private func handleGetURLEvent(_ event: NSAppleEventDescriptor, withReplyEvent replyEvent: NSAppleEventDescriptor) {
@@ -63,7 +66,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
-        routeIncomingURL(url, sourceApp: sourceAppInfo(from: event))
+        routeIncomingURL(
+            url,
+            sourceApp: SourceAppResolver.sourceAppInfo(
+                from: event,
+                excludingOwnBundleID: ownBundleID,
+                fallback: launchSourceApp
+            )
+        )
     }
 
     private func routeIncomingURL(_ url: URL, sourceApp: SourceAppInfo?) {
@@ -159,16 +169,4 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    private func sourceAppInfo(from event: NSAppleEventDescriptor) -> SourceAppInfo? {
-        guard let pid = event.attributeDescriptor(forKeyword: keySenderPIDAttr)?.int32Value,
-              let runningApplication = NSRunningApplication(processIdentifier: pid) else {
-            return nil
-        }
-
-        return SourceAppInfo(
-            name: runningApplication.localizedName,
-            bundleIdentifier: runningApplication.bundleIdentifier,
-            path: runningApplication.bundleURL?.path
-        )
-    }
 }

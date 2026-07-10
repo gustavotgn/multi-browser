@@ -6,6 +6,7 @@ public struct BrowserRule: Identifiable, Codable, Equatable, Sendable {
     public var sourceAppPattern: String
     public var browserBundleIdentifier: String
     public var browserName: String
+    public var browserProfile: String
     public var isEnabled: Bool
 
     public init(
@@ -14,6 +15,7 @@ public struct BrowserRule: Identifiable, Codable, Equatable, Sendable {
         sourceAppPattern: String = "",
         browserBundleIdentifier: String,
         browserName: String,
+        browserProfile: String = "",
         isEnabled: Bool = true
     ) {
         self.id = id
@@ -21,6 +23,7 @@ public struct BrowserRule: Identifiable, Codable, Equatable, Sendable {
         self.sourceAppPattern = sourceAppPattern
         self.browserBundleIdentifier = browserBundleIdentifier
         self.browserName = browserName
+        self.browserProfile = browserProfile
         self.isEnabled = isEnabled
     }
 
@@ -30,6 +33,7 @@ public struct BrowserRule: Identifiable, Codable, Equatable, Sendable {
         case sourceAppPattern
         case browserBundleIdentifier
         case browserName
+        case browserProfile
         case isEnabled
     }
 
@@ -41,6 +45,7 @@ public struct BrowserRule: Identifiable, Codable, Equatable, Sendable {
         sourceAppPattern = try container.decodeIfPresent(String.self, forKey: .sourceAppPattern) ?? ""
         browserBundleIdentifier = try container.decode(String.self, forKey: .browserBundleIdentifier)
         browserName = try container.decode(String.self, forKey: .browserName)
+        browserProfile = try container.decodeIfPresent(String.self, forKey: .browserProfile) ?? ""
         isEnabled = try container.decodeIfPresent(Bool.self, forKey: .isEnabled) ?? true
     }
 }

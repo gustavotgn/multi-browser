@@ -29,7 +29,13 @@ public enum RoutingEngine {
             let normalizedPattern = rule.pattern.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
             let normalizedSourcePattern = rule.sourceAppPattern.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
 
-            let urlMatches = !normalizedPattern.isEmpty && normalizedURL.contains(normalizedPattern)
+            let hasURLPattern = !normalizedPattern.isEmpty
+            let hasSourcePattern = !normalizedSourcePattern.isEmpty
+            guard hasURLPattern || hasSourcePattern else {
+                continue
+            }
+
+            let urlMatches = !hasURLPattern || normalizedURL.contains(normalizedPattern)
             let sourceMatches = normalizedSourcePattern.isEmpty || normalizedSourceApp.contains(normalizedSourcePattern)
 
             if urlMatches && sourceMatches {

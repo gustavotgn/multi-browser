@@ -85,6 +85,48 @@ func sourceAppPatternIsOptional() {
     expect(result.bundleIdentifier == "com.google.Chrome", "blank source app pattern does not block URL match")
 }
 
+func urlPatternIsOptionalWhenSourceAppPatternIsConfigured() {
+    let rules = [
+        BrowserRule(
+            pattern: "",
+            sourceAppPattern: "slack",
+            browserBundleIdentifier: "com.google.Chrome",
+            browserName: "Google Chrome"
+        )
+    ]
+
+    let result = RoutingEngine.match(
+        urlString: "https://example.com/anything",
+        rules: rules,
+        fallbackBundleIdentifier: "com.apple.Safari",
+        sourceApp: SourceAppInfo(name: "Slack", bundleIdentifier: "com.tinyspeck.slackmacgap")
+    )
+
+    expect(result.bundleIdentifier == "com.google.Chrome", "source-only rules match any URL from that source")
+    expect(result.reason == .matchedRule(rules[0].id), "source-only matched rule is reported")
+}
+
+func completelyBlankRulesAreIgnored() {
+    let rules = [
+        BrowserRule(
+            pattern: "",
+            sourceAppPattern: "",
+            browserBundleIdentifier: "com.google.Chrome",
+            browserName: "Google Chrome"
+        )
+    ]
+
+    let result = RoutingEngine.match(
+        urlString: "https://example.com/anything",
+        rules: rules,
+        fallbackBundleIdentifier: "com.apple.Safari",
+        sourceApp: SourceAppInfo(name: "Slack", bundleIdentifier: "com.tinyspeck.slackmacgap")
+    )
+
+    expect(result.bundleIdentifier == "com.apple.Safari", "completely blank rules are ignored")
+    expect(result.reason == .fallback, "blank rule falls back")
+}
+
 func sourceAppPatternMustMatchWhenConfigured() {
     let rules = [
         BrowserRule(
@@ -169,6 +211,8 @@ disabledRulesAreIgnored()
 blankPatternsAreIgnoredAndFallbackIsUsed()
 matchingIsCaseInsensitive()
 sourceAppPatternIsOptional()
+urlPatternIsOptionalWhenSourceAppPatternIsConfigured()
+completelyBlankRulesAreIgnored()
 sourceAppPatternMustMatchWhenConfigured()
 sourceAppMismatchFallsThroughToLaterRule()
 appLocationRecognizesApplicationsFolder()

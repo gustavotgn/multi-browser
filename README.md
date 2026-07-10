@@ -10,6 +10,7 @@ It is useful when you split browsing across Safari, Chrome, Arc, Atlas, Firefox,
 - Does not stay in the Dock or menu bar.
 - Routes links using ordered `contains` rules.
 - Supports optional source-app matching.
+- Supports optional Chromium profile routing.
 - Lets you choose a fallback browser.
 - Can move itself to `/Applications` on first launch.
 - Can request to become the default browser for `http` and `https`.
@@ -27,6 +28,14 @@ Rules are intentionally simple:
 7. If nothing matches, the fallback browser opens the URL.
 
 Browser choices are discovered from macOS apps registered to open web URLs, with common browsers added as a backup. This lets apps such as Atlas appear when they are installed and registered as URL-capable browsers.
+
+## Browser profiles
+
+Rules can optionally include a browser profile value such as `Default`, `Profile 1`, or `Profile 2`.
+
+Profile routing is supported for Chromium-based browsers by launching them with `--profile-directory=<profile>`. This works for browsers such as Chrome, Edge, Brave, Vivaldi, Opera, Arc, and Atlas when they accept Chromium profile arguments.
+
+Safari does not expose an equivalent profile-selection argument.
 
 ## Build
 

@@ -77,6 +77,8 @@ struct SettingsView: View {
                         model.updateSelectedRule(sourceAppPattern: sourceAppPattern)
                     case .browser(let bundleIdentifier):
                         model.updateSelectedRule(browserBundleIdentifier: bundleIdentifier)
+                    case .profile(let profile):
+                        model.updateSelectedRule(browserProfile: profile)
                     case .enabled(let isEnabled):
                         model.updateSelectedRule(isEnabled: isEnabled)
                     }
@@ -220,6 +222,7 @@ private enum RuleEditorChange {
     case pattern(String)
     case sourceAppPattern(String)
     case browser(String)
+    case profile(String)
     case enabled(Bool)
 }
 
@@ -274,6 +277,17 @@ private struct RuleEditor: View {
                 }
                 .labelsHidden()
                 .frame(maxWidth: 320)
+            }
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Browser profile")
+                    .font(.callout.weight(.medium))
+
+                TextField("Optional: Default, Profile 1, Profile 2", text: Binding(
+                    get: { rule.browserProfile },
+                    set: { onChange(.profile($0)) }
+                ))
+                .textFieldStyle(.roundedBorder)
             }
         }
     }

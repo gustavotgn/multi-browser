@@ -6,6 +6,7 @@ final class SettingsViewModel: ObservableObject {
     @Published var rules: [BrowserRule] = []
     @Published var fallbackBrowserBundleIdentifier = "com.apple.Safari"
     @Published var browsers: [BrowserApp] = []
+    @Published var browserProfilesByBundleIdentifier: [String: [BrowserProfile]] = [:]
     @Published var selectedRuleID: BrowserRule.ID?
     @Published var testURL = ""
     @Published var testSourceApp = ""
@@ -20,6 +21,7 @@ final class SettingsViewModel: ObservableObject {
     init(store: SettingsStore? = nil) {
         self.store = store ?? (try! SettingsStore())
         browsers = BrowserLocator.installedBrowsers()
+        reloadBrowserProfiles()
         load()
         ensureUsableFallback()
         refreshDefaultBrowserStatus()
@@ -156,7 +158,12 @@ final class SettingsViewModel: ObservableObject {
 
     func reloadBrowsers() {
         browsers = BrowserLocator.installedBrowsers()
+        reloadBrowserProfiles()
         ensureUsableFallback()
+    }
+
+    func profiles(for bundleIdentifier: String) -> [BrowserProfile] {
+        browserProfilesByBundleIdentifier[bundleIdentifier] ?? []
     }
 
     func refreshDefaultBrowserStatus() {
@@ -223,6 +230,15 @@ final class SettingsViewModel: ObservableObject {
         BrowserLocator.browser(bundleIdentifier: fallbackBrowserBundleIdentifier, in: browsers)
             ?? browsers.first
             ?? BrowserApp(name: "Safari", bundleIdentifier: "com.apple.Safari")
+    }
+
+    private func reloadBrowserProfiles() {
+        browserProfilesByBundleIdentifier = browsers.reduce(into: [:]) { profilesByBrowser, browser in
+            let profiles = BrowserProfileLocator.profiles(for: browser.bundleIdentifier)
+            if !profiles.isEmpty {
+                profilesByBrowser[browser.bundleIdentifier] = profiles
+            }
+        }
     }
 
     private func browserProfile(for result: RoutingResult) -> String? {

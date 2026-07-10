@@ -69,7 +69,11 @@ struct SettingsView: View {
             header
 
             if let selectedRule = model.selectedRule {
-                RuleEditor(rule: selectedRule, browsers: model.browsers) { change in
+                RuleEditor(
+                    rule: selectedRule,
+                    browsers: model.browsers,
+                    profiles: model.profiles(for: selectedRule.browserBundleIdentifier)
+                ) { change in
                     switch change {
                     case .pattern(let pattern):
                         model.updateSelectedRule(pattern: pattern)
@@ -229,6 +233,7 @@ private enum RuleEditorChange {
 private struct RuleEditor: View {
     var rule: BrowserRule
     var browsers: [BrowserApp]
+    var profiles: [BrowserProfile]
     var onChange: (RuleEditorChange) -> Void
 
     var body: some View {
@@ -283,12 +288,31 @@ private struct RuleEditor: View {
                 Text("Browser profile")
                     .font(.callout.weight(.medium))
 
-                TextField("Optional: Default, Profile 1, Profile 2", text: Binding(
+                Picker("Browser profile", selection: Binding(
                     get: { rule.browserProfile },
                     set: { onChange(.profile($0)) }
-                ))
-                .textFieldStyle(.roundedBorder)
+                )) {
+                    Text("Default browser behavior").tag("")
+
+                    ForEach(profileOptions) { profile in
+                        Text(profile.label).tag(profile.directory)
+                    }
+                }
+                .labelsHidden()
+                .frame(maxWidth: 420)
             }
         }
+    }
+
+    private var profileOptions: [BrowserProfile] {
+        let trimmedProfile = rule.browserProfile.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedProfile.isEmpty,
+              !profiles.contains(where: { $0.directory == trimmedProfile }) else {
+            return profiles
+        }
+
+        return profiles + [
+            BrowserProfile(directory: trimmedProfile, displayName: "Custom", userName: nil)
+        ]
     }
 }
